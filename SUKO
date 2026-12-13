@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Para alguien especial ♡</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #28133d, #090510 75%);
+    color: white;
+    font-family: 'Georgia', serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    text-align: center;
+}
+
+.container {
+    width: 90%;
+    max-width: 600px;
+    padding: 40px 25px;
+    border: 1px solid #a45bd6;
+    border-radius: 20px;
+    background: rgba(20, 10, 30, 0.85);
+    box-shadow: 0 0 35px #8e44ad55;
+    z-index: 2;
+}
+
+h1 {
+    color: #e5b3ff;
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+}
+
+.heart {
+    font-size: 65px;
+    color: #d88aff;
+    animation: latido 1.3s infinite;
+    margin: 20px;
+}
+
+p {
+    font-size: 18px;
+    line-height: 1.8;
+    color: #e8d8f2;
+}
+
+button {
+    margin-top: 25px;
+    padding: 13px 25px;
+    border: 1px solid #d88aff;
+    border-radius: 30px;
+    background: #713c91;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #a45bd6;
+    box-shadow: 0 0 20px #d88aff;
+}
+
+#mensaje {
+    display: none;
+    margin-top: 25px;
+    color: #f0c9ff;
+    animation: aparecer 1.5s;
+}
+
+.floating {
+    position: absolute;
+    bottom: -30px;
+    color: #c77dff;
+    animation: flotar 8s linear infinite;
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+@keyframes latido {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+@keyframes flotar {
+    to {
+        transform: translateY(-110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+@keyframes aparecer {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Para ti, mi amor ♡</h1>
+
+    <div class="heart">♥</div>
+
+    <p>
+        Si pudiera elegir un lugar en el universo
+        donde quedarme para siempre,
+        elegiría estar a tu lado.
+    </p>
+
+    <button onclick="mostrarMensaje()">
+        Abre tu corazón ♡
+    </button>
+
+    <div id="mensaje">
+        <h2>Mi lugar favorito eres tú.</h2>
+        <br>
+        <p>
+            No necesito que todos los días sean perfectos,
+            solamente quiero vivirlos contigo.
+            Gracias por existir, por hacerme feliz
+            y por ser esa persona que hace que todo
+            tenga un poquito más de sentido.
+        </p>
+        <br>
+        <p>Te elegiría una y mil veces. ♡</p>
+    </div>
+</div>
+
+<script>
+function mostrarMensaje() {
+    document.getElementById("mensaje").style.display = "block";
+}
+
+// Corazones flotantes
+function crearCorazon() {
+    const corazon = document.createElement("div");
+    corazon.className = "floating";
+    corazon.innerHTML = Math.random() > 0.5 ? "♥" : "♡";
+
+    corazon.style.left = Math.random() * 100 + "vw";
+    corazon.style.fontSize = (15 + Math.random() * 25) + "px";
+    corazon.style.animationDuration = (5 + Math.random() * 6) + "s";
+
+    document.body.appendChild(corazon);
+
+    setTimeout(() => corazon.remove(), 11000);
+}
+
+setInterval(crearCorazon, 500);
+</script>
+
+</body>
+</html>

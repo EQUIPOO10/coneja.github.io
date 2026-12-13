@@ -2,116 +2,183 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Para alguien especial ♡</title>
-
+<meta name="claude:search" content="Una carta de amor digital en tonos rosa con un conejito tierno que parpadea y habla al tocarlo. Hay corazones, flores y conejitos flotando, un botón que revela un mensaje de cariño línea por línea y tarjetitas con razones para querer. Parecida a una tarjeta romántica kawaii. Tiene varias páginas: la carta, música con enlaces a Rosemary de Deftones, una cuenta regresiva y una pregunta con un botón que se escapa. Se adapta a celular y a modo claro u oscuro.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💜%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-* {
-    margin: 0;
-    padding: 0;
+:root {
+    --bg1: #fff0f6; --bg2: #ffc9de;
+    --card: rgba(255,255,255,.78);
+    --title: #d6336c; --text: #6b2a47;
+    --accent: #f0508f; --on-accent: #fff; --star: #ff9ec7;
+    --font-title: 'Dancing Script','Brush Script MT',cursive;
+    --font-body: 'Cormorant Garamond',Georgia,'Times New Roman',serif;
     box-sizing: border-box;
+    padding-top: env(safe-area-inset-top,0px);
+    padding-bottom: env(safe-area-inset-bottom,0px);
 }
-
-body {
-    min-height: 100vh;
-    background: radial-gradient(circle at center, #28133d, #090510 75%);
-    color: white;
-    font-family: 'Georgia', serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-    text-align: center;
-}
-
-.container {
-    width: 90%;
-    max-width: 600px;
-    padding: 40px 25px;
-    border: 1px solid #a45bd6;
-    border-radius: 20px;
-    background: rgba(20, 10, 30, 0.85);
-    box-shadow: 0 0 35px #8e44ad55;
-    z-index: 2;
-}
-
-h1 {
-    color: #e5b3ff;
-    font-size: 2.5rem;
-    margin-bottom: 20px;
-}
-
-.heart {
-    font-size: 65px;
-    color: #d88aff;
-    animation: latido 1.3s infinite;
-    margin: 20px;
-}
-
-p {
-    font-size: 18px;
-    line-height: 1.8;
-    color: #e8d8f2;
-}
-
-button {
-    margin-top: 25px;
-    padding: 13px 25px;
-    border: 1px solid #d88aff;
-    border-radius: 30px;
-    background: #713c91;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-button:hover {
-    background: #a45bd6;
-    box-shadow: 0 0 20px #d88aff;
-}
-
-#mensaje {
-    display: none;
-    margin-top: 25px;
-    color: #f0c9ff;
-    animation: aparecer 1.5s;
-}
-
-.floating {
-    position: absolute;
-    bottom: -30px;
-    color: #c77dff;
-    animation: flotar 8s linear infinite;
-    opacity: 0.6;
-    pointer-events: none;
-}
-
-@keyframes latido {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.2); }
-}
-
-@keyframes flotar {
-    to {
-        transform: translateY(-110vh) rotate(360deg);
-        opacity: 0;
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg1: #4a1230; --bg2: #1a0612;
+        --card: rgba(40,10,28,.82);
+        --title: #ffc2dc; --text: #ffe6ef;
+        --accent: #ff8fc0; --on-accent: #3a0a24; --star: #ffd1e3;
     }
 }
+:root[data-theme="dark"] {
+    --bg1: #4a1230; --bg2: #1a0612;
+    --card: rgba(40,10,28,.82);
+    --title: #ffc2dc; --text: #ffe6ef;
+    --accent: #ff8fc0; --on-accent: #3a0a24; --star: #ffd1e3;
+}
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { height:100%; scroll-padding-top: env(safe-area-inset-top,0px); }
+body {
+    min-height:100%;
+    background: var(--bg2);
+    background: radial-gradient(circle at center, var(--bg1), var(--bg2) 75%) fixed;
+    color: var(--text);
+    font-family: var(--font-body);
+    display:flex; justify-content:center; align-items:center;
+    padding:24px 0; overflow-x:hidden; text-align:center;
+}
+.fondo { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+.star {
+    position:absolute; width:3px; height:3px; border-radius:50%;
+    background: var(--star); opacity:.2;
+    animation: brillo var(--t) ease-in-out var(--delay) infinite alternate;
+}
+.floating {
+    position:fixed; bottom:-40px; left:var(--x); font-size:var(--s);
+    color: var(--accent); opacity:0; pointer-events:none; z-index:1;
+    animation: flotar var(--d) linear forwards;
+}
+.saltarin {
+    position:fixed; left:0; z-index:1; pointer-events:none; font-size:34px;
+    bottom: calc(6px + env(safe-area-inset-bottom,0px));
+    animation: cruzar 16s linear 3s infinite; transform: translateX(-80px);
+}
+.saltarin span { display:block; animation: salto .55s ease-in-out infinite; }
 
-@keyframes aparecer {
-    from { opacity: 0; transform: translateY(15px); }
-    to { opacity: 1; transform: translateY(0); }
+.container {
+    position:relative; z-index:2; width:90%; max-width:620px;
+    padding:30px 26px 38px;
+    border:1px solid var(--accent); border-radius:28px;
+    background: var(--card);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 40%, transparent);
+    animation: aparecer 1.4s ease-out both;
+}
+.mascota {
+    display:block; margin:0 auto; width:150px; padding:0; border:0;
+    background:none; cursor:pointer; box-shadow:none; border-radius:0;
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 55%, transparent));
+}
+.mascota:hover, .mascota:focus-visible { box-shadow:none; filter: drop-shadow(0 0 20px var(--accent)); }
+.mascota svg { width:100%; height:auto; display:block; overflow:visible; }
+.mascota .cuerpo { fill:#fff; stroke: var(--accent); stroke-width:2.5; }
+.mascota .oreja { fill:#ffc2dc; }
+.mascota .ojo { fill:#5a2a41; transform-box:fill-box; transform-origin:center; animation: parpadeo 4s infinite; }
+.mascota .mejilla { fill:#ff8fc0; opacity:.55; }
+.mascota .nariz { fill:#ff5f9e; }
+.mascota .boca { fill:none; stroke:#5a2a41; stroke-width:2; stroke-linecap:round; }
+.mascota .orejas { transform-box:fill-box; transform-origin:50% 100%; animation: orejas 3s ease-in-out infinite; }
+.mascota .corazon { fill: var(--accent); transform-box:fill-box; transform-origin:center; animation: latido 1.6s ease-in-out infinite; }
+.burbuja {
+    display:inline-block; margin:6px auto 10px; padding:6px 16px;
+    border:1px solid var(--accent); border-radius:999px;
+    background: var(--card); color: var(--title); font-size:1.05rem;
+}
+h1 {
+    font-family: var(--font-title); font-weight:600; color: var(--title);
+    font-size: clamp(2.2rem,8vw,3.2rem); line-height:1.15;
+    text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.sub { font-style:italic; color: var(--accent); margin:4px 0 18px; }
+p { font-size: clamp(1.15rem,4.2vw,1.4rem); line-height:1.75; }
+h2 { font-family: var(--font-title); font-weight:600; font-size: clamp(1.8rem,6vw,2.3rem); color: var(--title); }
+button {
+    margin-top:26px; padding:14px 30px; border:1px solid var(--accent);
+    border-radius:999px; background: var(--accent); color: var(--on-accent);
+    font:inherit; font-size:1.15rem; letter-spacing:.02em; cursor:pointer;
+    transition: filter .3s, box-shadow .3s, transform .2s;
+}
+button:hover, button:focus-visible { filter:brightness(1.1); box-shadow:0 0 22px var(--accent); outline:none; }
+button:active { transform:scale(.96); }
+button[hidden], #mensaje[hidden] { display:none; }
+
+#mensaje { margin-top:28px; }
+#mensaje > * { margin-bottom:18px; opacity:0; animation: aparecer 1.2s ease-out forwards; animation-delay: calc(var(--i) * .9s); }
+#mensaje > *:last-child { margin-bottom:0; }
+.cierre { font-style:italic; color: var(--accent); }
+.contador strong { color: var(--title); font-size:1.3em; }
+.razones { list-style:none; display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+.razones li {
+    padding:6px 16px; border:1px solid var(--accent); border-radius:999px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent); font-size:1.1rem;
+}
+
+@keyframes latido { 0%,70%,100%{transform:scale(1)} 14%{transform:scale(1.25)} 28%{transform:scale(1)} 42%{transform:scale(1.15)} }
+@keyframes parpadeo { 0%,94%,100%{transform:scaleY(1)} 97%{transform:scaleY(.1)} }
+@keyframes orejas { 0%,100%{transform:rotate(0)} 50%{transform:rotate(3deg)} }
+@keyframes flotar { 0%{transform:translate(0,0) rotate(0);opacity:0} 10%{opacity:.75} 100%{transform:translate(var(--dx),-110vh) rotate(var(--r));opacity:0} }
+@keyframes aparecer { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+@keyframes brillo { from{opacity:.15;transform:scale(.8)} to{opacity:.9;transform:scale(1.4)} }
+@keyframes cruzar { to { transform: translateX(calc(100vw + 80px)); } }
+@keyframes salto { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+.pagina[hidden],.botones[hidden],#resp[hidden]{display:none}
+.pagina{animation:aparecer .8s ease-out}
+.botones{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+.btn{display:inline-block;margin-top:26px;padding:12px 24px;border:1px solid var(--accent);border-radius:999px;color:var(--title);text-decoration:none;font-size:1.1rem;background:var(--card);transition:box-shadow .3s}
+.btn:hover,.btn:focus-visible{box-shadow:0 0 20px var(--accent);outline:none}
+.nota{font-size:1rem;font-style:italic;margin-top:22px}
+.reloj{display:flex;justify-content:center;gap:10px;margin-top:16px}
+.reloj div{min-width:66px;padding:10px 6px;border:1px solid var(--accent);border-radius:16px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.reloj b{display:block;font-size:1.8rem;color:var(--title);font-variant-numeric:tabular-nums}
+.reloj small{font-size:.95rem}
+.menu{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:30px;padding-top:20px;border-top:1px dashed var(--accent)}
+.menu a{padding:6px 14px;border:1px solid var(--accent);border-radius:999px;color:var(--text);text-decoration:none;font-size:1rem}
+.menu a.on{background:var(--accent);color:var(--on-accent)}
+.lluvia{position:fixed;top:-40px;z-index:3;pointer-events:none}
+@media (prefers-reduced-motion: reduce) {
+    .star, .mascota .ojo, .mascota .orejas, .mascota .corazon { animation:none; }
+    .star { opacity:.5; }
+    .saltarin { display:none; }
+    #mensaje > * { animation-duration:.01s; animation-delay:0s; }
 }
 </style>
 </head>
-
 <body>
+<div class="fondo" id="fondo" aria-hidden="true"></div>
+<div class="saltarin" aria-hidden="true"><span>🐰</span></div>
 
-<div class="container">
-    <h1>Para ti, mi amor ♡</h1>
+<main class="container">
+    <button type="button" class="mascota" id="conejo" aria-label="Toca al conejito">
+        <svg viewBox="0 0 120 130" aria-hidden="true">
+            <g class="orejas">
+                <ellipse class="cuerpo" cx="42" cy="38" rx="12" ry="30" transform="rotate(-8 42 38)"/>
+                <ellipse class="cuerpo" cx="78" cy="38" rx="12" ry="30" transform="rotate(8 78 38)"/>
+                <ellipse class="oreja" cx="42" cy="40" rx="5.5" ry="22" transform="rotate(-8 42 40)"/>
+                <ellipse class="oreja" cx="78" cy="40" rx="5.5" ry="22" transform="rotate(8 78 40)"/>
+            </g>
+            <ellipse class="cuerpo" cx="60" cy="88" rx="38" ry="32"/>
+            <circle class="ojo" cx="46" cy="84" r="4.5"/>
+            <circle class="ojo" cx="74" cy="84" r="4.5"/>
+            <circle class="mejilla" cx="35" cy="96" r="7"/>
+            <circle class="mejilla" cx="85" cy="96" r="7"/>
+            <ellipse class="nariz" cx="60" cy="93" rx="4.5" ry="3.2"/>
+            <path class="boca" d="M53 99q3.5 5 7 0q3.5 5 7 0"/>
+            <path class="corazon" transform="translate(88 2) scale(1.1)" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+    </button>
+    <div class="burbuja" id="burbuja" aria-live="polite">Tócame, soy tu conejito 🐰</div>
 
-    <div class="heart">♥</div>
+    <section class='pagina' id='inicio'>
+    <h1 id="titulo">Para ti, mi amor ♡</h1>
+    <p class="sub">Un conejito te trajo un mensajito 🌸</p>
 
     <p>
         Si pudiera elegir un lugar en el universo
@@ -119,47 +186,297 @@ button:hover {
         elegiría estar a tu lado.
     </p>
 
-    <button onclick="mostrarMensaje()">
+    <button type="button" id="abrir" aria-expanded="false" aria-controls="mensaje">
         Abre tu corazón ♡
     </button>
 
-    <div id="mensaje">
+    <div id="mensaje" aria-live="polite" hidden>
         <h2>Mi lugar favorito eres tú.</h2>
-        <br>
         <p>
             No necesito que todos los días sean perfectos,
             solamente quiero vivirlos contigo.
+        </p>
+        <p>
             Gracias por existir, por hacerme feliz
             y por ser esa persona que hace que todo
             tenga un poquito más de sentido.
         </p>
-        <br>
-        <p>Te elegiría una y mil veces. ♡</p>
+        <p class="cierre">Te elegiría una y mil veces. ♡</p>
     </div>
-</div>
+    </section>
+
+    <section class='pagina' id='cancion' hidden>
+        <h2>Nuestra canción 🎵</h2>
+        <p>«Rosemary», de Deftones, es para ti. Ábrela y regresa aquí con tu conejito 💗</p>
+        <div class='botones'>
+            <a class='btn' href='https://www.youtube.com/results?search_query=Deftones+Rosemary' target='_blank' rel='noopener'>▶ Escuchar en YouTube</a>
+            <a class='btn' href='https://open.spotify.com/search/Deftones%20Rosemary' target='_blank' rel='noopener'>♫ Buscar en Spotify</a>
+        </div>
+        <p class='nota'>Mientras tanto, un carrillón de conejitos ✨</p>
+        <div class='botones'>
+            <button type='button' id='musica'>🎵 Poner música</button>
+            <button type='button' id='lluvia'>🐰 Lluvia de conejitos</button>
+        </div>
+    </section>
+
+    <section class='pagina' id='cuenta' hidden>
+        <h2>Cuenta regresiva ⏳</h2>
+        <p id='evento'>Faltan para San Valentín 💘</p>
+        <div class='reloj'>
+            <div><b id='cd-d'>00</b><small>días</small></div>
+            <div><b id='cd-h'>00</b><small>horas</small></div>
+            <div><b id='cd-m'>00</b><small>min</small></div>
+            <div><b id='cd-s'>00</b><small>seg</small></div>
+        </div>
+        <p class='nota'>Cada segundo que pasa me acerca a abrazarte 🐰💗</p>
+    </section>
+
+    <section class='pagina' id='pregunta' hidden>
+        <h2>Una preguntita 🐰</h2>
+        <p>¿Quieres seguir siendo mi lugar favorito?</p>
+        <div class='botones' id='zona'>
+            <button type='button' id='si'>Sí 💗</button>
+            <button type='button' id='no'>No 🙈</button>
+        </div>
+        <p id='resp' class='cierre' hidden>¡Lo sabía! 🐰💗 Te quiero muchísimo. 🎀</p>
+    </section>
+
+    <nav class='menu' aria-label='Páginas'>
+        <a href='#inicio'>💌 Carta</a>
+        <a href='#cancion'>🎵 Canción</a>
+        <a href='#cuenta'>⏳ Cuenta</a>
+        <a href='#pregunta'>🐰 Pregunta</a>
+    </nav>
+</main>
 
 <script>
-function mostrarMensaje() {
-    document.getElementById("mensaje").style.display = "block";
+// ✏️ Personaliza aquí
+const CONFIG = {
+    nombre: "mi amor",          // "Sofía" → "Para ti, Sofía ♡"
+    fecha: "",                  // Opcional: "2024-02-14" muestra los días juntos
+    razones: ["Tu sonrisa 💗", "Tu risa 🐰", "Tu ternura 🌸", "Tus abrazos 🤍", "Tu forma de ser 🎀", "Todo de ti ✨"],
+    frases: ["¡Te quiero muchísimo! 💗", "Eres lo más bonito 🌸", "¡Boing, boing! 🐰", "Mereces todos los abrazos 🤍", "Hoy y siempre contigo 🎀", "Me haces muy feliz ✨"]
+};
+
+const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ADORNOS = ["♥", "♡", "🌸", "🐰", "🐰", "🐇", "🎀", "💗", "🐰"];
+const azar = a => a[Math.floor(Math.random() * a.length)];
+document.getElementById("titulo").textContent = "Para ti, " + CONFIG.nombre + " ♡";
+
+// Estrellas
+const fondo = document.getElementById("fondo");
+for (let i = 0; i < 45; i++) {
+    const s = document.createElement("div");
+    s.className = "star";
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 100 + "%";
+    s.style.setProperty("--t", (2 + Math.random() * 3) + "s");
+    s.style.setProperty("--delay", Math.random() * 3 + "s");
+    fondo.appendChild(s);
 }
 
-// Corazones flotantes
-function crearCorazon() {
-    const corazon = document.createElement("div");
-    corazon.className = "floating";
-    corazon.innerHTML = Math.random() > 0.5 ? "♥" : "♡";
+// Adornos flotantes
+let activos = 0;
+function flotar() {
+    if (document.hidden || activos >= 24) return;
+    const c = document.createElement("div");
+    c.className = "floating";
+    c.textContent = azar(ADORNOS);
+    c.style.setProperty("--x", Math.random() * 100 + "vw");
+    c.style.setProperty("--s", (16 + Math.random() * 24) + "px");
+    c.style.setProperty("--d", (6 + Math.random() * 6) + "s");
+    c.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+    c.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
+    c.addEventListener("animationend", () => { c.remove(); activos--; });
+    document.body.appendChild(c);
+    activos++;
+}
+if (!reducir) setInterval(flotar, 600);
 
-    corazon.style.left = Math.random() * 100 + "vw";
-    corazon.style.fontSize = (15 + Math.random() * 25) + "px";
-    corazon.style.animationDuration = (5 + Math.random() * 6) + "s";
-
-    document.body.appendChild(corazon);
-
-    setTimeout(() => corazon.remove(), 11000);
+// Explosión de corazones y conejitos
+function explosion(x, y, n = 16) {
+    if (reducir) return;
+    for (let i = 0; i < n; i++) {
+        const h = document.createElement("div");
+        h.className = "floating";
+        h.textContent = azar(ADORNOS);
+        h.style.cssText = "animation:none;opacity:1;bottom:auto;left:" + x + "px;top:" + y + "px;font-size:" + (14 + Math.random() * 18) + "px";
+        document.body.appendChild(h);
+        const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
+        h.animate(
+            [{ transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+             { transform: "translate(calc(-50% + " + Math.cos(a) * d + "px), calc(-50% + " + Math.sin(a) * d + "px)) scale(.4)", opacity: 0 }],
+            { duration: 1300, easing: "ease-out" }
+        ).onfinish = () => h.remove();
+    }
 }
 
-setInterval(crearCorazon, 500);
+// Toques sueltos en la pantalla
+document.addEventListener("pointerdown", e => {
+    if (!e.target.closest("button, a")) explosion(e.clientX, e.clientY, 6);
+});
+
+// El conejito habla
+const conejo = document.getElementById("conejo");
+const burbuja = document.getElementById("burbuja");
+conejo.addEventListener("click", () => {
+    burbuja.textContent = azar(CONFIG.frases);
+    const r = conejo.getBoundingClientRect();
+    explosion(r.left + r.width / 2, r.top + r.height / 2, 10);
+    if (!reducir) conejo.animate(
+        [{ transform: "translateY(0)" }, { transform: "translateY(-14px)" }, { transform: "translateY(0)" }],
+        { duration: 450, easing: "ease-out" }
+    );
+});
+
+// Mensaje secreto
+const boton = document.getElementById("abrir");
+const mensaje = document.getElementById("mensaje");
+
+function agregarExtras() {
+    const dias = Math.floor((Date.now() - new Date(CONFIG.fecha)) / 864e5);
+    if (CONFIG.fecha && dias > 0) {
+        const p = document.createElement("p");
+        p.className = "contador";
+        p.append("Llevamos ");
+        const n = document.createElement("strong");
+        n.textContent = dias.toLocaleString("es");
+        p.append(n, " días siendo felices juntos 🐰💗");
+        mensaje.appendChild(p);
+    }
+    if (CONFIG.razones.length) {
+        const ul = document.createElement("ul");
+        ul.className = "razones";
+        CONFIG.razones.forEach(t => {
+            const li = document.createElement("li");
+            li.textContent = t;
+            ul.appendChild(li);
+        });
+        mensaje.appendChild(ul);
+    }
+}
+
+boton.addEventListener("click", () => {
+    const r = boton.getBoundingClientRect();
+    explosion(r.left + r.width / 2, r.top + r.height / 2);
+    agregarExtras();
+    [...mensaje.children].forEach((el, i) => el.style.setProperty("--i", i));
+    mensaje.hidden = false;
+    boton.hidden = true;
+    boton.setAttribute("aria-expanded", "true");
+    mensaje.scrollIntoView({ behavior: reducir ? "auto" : "smooth", block: "center" });
+});
+
+// ===== Páginas (menú con #) =====
+const VISTAS = ['inicio', 'cancion', 'cuenta', 'pregunta'];
+function mostrarVista() {
+    const h = location.hash.slice(1);
+    const v = VISTAS.includes(h) ? h : 'inicio';
+    VISTAS.forEach(id => { document.getElementById(id).hidden = id !== v; });
+    document.querySelectorAll('.menu a').forEach(a => {
+        const on = a.getAttribute('href') === '#' + v;
+        a.classList.toggle('on', on);
+        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+}
+addEventListener('hashchange', mostrarVista);
+mostrarVista();
+
+// ===== Más conejitos =====
+[['🐇', '21s', '9s', true, 30], ['🐰', '13s', '6s', false, 26], ['🐰', '18s', '12s', true, 38]].forEach(([e, d, dl, rev, fs]) => {
+    const h = document.querySelector('.saltarin').cloneNode(true);
+    h.firstElementChild.textContent = e;
+    h.style.animationDuration = d;
+    h.style.animationDelay = dl;
+    h.style.fontSize = fs + 'px';
+    if (rev) h.style.animationDirection = 'reverse';
+    document.body.appendChild(h);
+});
+
+function lluvia(n = 30) {
+    if (reducir) return;
+    for (let i = 0; i < n; i++) {
+        const e = document.createElement('div');
+        e.className = 'lluvia';
+        e.textContent = azar(['🐰', '🐇', '🐰', '🌸', '💗']);
+        e.style.left = Math.random() * 100 + 'vw';
+        e.style.fontSize = (20 + Math.random() * 22) + 'px';
+        document.body.appendChild(e);
+        e.animate(
+            [{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(112vh) rotate(' + (Math.random() * 360 - 180) + 'deg)', opacity: 0.9 }],
+            { duration: 2500 + Math.random() * 2500, delay: Math.random() * 1500, easing: 'ease-in', fill: 'backwards' }
+        ).onfinish = () => e.remove();
+    }
+}
+document.getElementById('lluvia').addEventListener('click', () => lluvia(36));
+
+// ===== Música: carrillón original (la canción va por enlace) =====
+let ctx = null, timer = null, paso = 0;
+const MEL = [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 587.33];
+function tono(f, v) {
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 1.6);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 1.7);
+}
+const bm = document.getElementById('musica');
+bm.addEventListener('click', () => {
+    if (timer) { clearInterval(timer); timer = null; bm.textContent = '🎵 Poner música'; return; }
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    timer = setInterval(() => {
+        tono(MEL[paso % 8], 0.12);
+        if (paso % 4 === 0) tono(MEL[paso % 8] / 2, 0.08);
+        paso++;
+    }, 520);
+    bm.textContent = '⏸ Pausar música';
+});
+
+// ===== Cuenta regresiva (por defecto: próximo 14 de febrero) =====
+const CUENTA = { evento: 'San Valentín', fecha: '' };   // fecha opcional: '2027-02-14'
+function objetivo() {
+    if (CUENTA.fecha) return new Date(CUENTA.fecha + 'T00:00:00');
+    const n = new Date();
+    let t = new Date(n.getFullYear(), 1, 14);
+    if (t <= n) t = new Date(n.getFullYear() + 1, 1, 14);
+    return t;
+}
+function tic() {
+    const ms = objetivo() - Date.now();
+    const p = document.getElementById('evento');
+    if (ms <= 0) {
+        p.textContent = '¡Llegó ' + CUENTA.evento + '! 🐰💗';
+        return;
+    }
+    p.textContent = 'Faltan para ' + CUENTA.evento + ' 💘';
+    const v = { d: Math.floor(ms / 864e5), h: Math.floor(ms / 36e5) % 24, m: Math.floor(ms / 6e4) % 60, s: Math.floor(ms / 1e3) % 60 };
+    for (const k in v) document.getElementById('cd-' + k).textContent = String(v[k]).padStart(2, '0');
+}
+setInterval(tic, 1000);
+tic();
+
+// ===== Pregunta con botón que se escapa =====
+const no = document.getElementById('no'), si = document.getElementById('si');
+const NOS = ['No 🙈', '¿De verdad? 🥺', 'Piénsalo 🐰', '¡Mejor di que sí! 💗'];
+let intentos = 0;
+function huir(e) {
+    e.preventDefault();
+    intentos++;
+    no.textContent = NOS[intentos % NOS.length];
+    no.style.transform = 'translate(' + (Math.random() * 160 - 80) + 'px,' + (Math.random() * 90 - 45) + 'px)';
+    si.style.transform = 'scale(' + Math.min(1 + intentos * 0.1, 1.8) + ')';
+}
+no.addEventListener('pointerenter', huir);
+no.addEventListener('click', huir);
+si.addEventListener('click', () => {
+    document.getElementById('zona').hidden = true;
+    document.getElementById('resp').hidden = false;
+    explosion(innerWidth / 2, innerHeight / 2, 40);
+    lluvia(40);
+});
 </script>
-
 </body>
 </html>

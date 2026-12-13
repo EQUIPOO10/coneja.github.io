@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Para alguien especial ♡</title>
-<meta name="claude:search" content="Una carta de amor digital en tonos rosa con un conejito tierno que parpadea y habla al tocarlo. Hay corazones, flores y conejitos flotando, un botón que revela un mensaje de cariño línea por línea y tarjetitas con razones para querer. Parecida a una tarjeta romántica kawaii. Tiene varias páginas: la carta, música con enlaces a Rosemary de Deftones, una cuenta regresiva y una pregunta con un botón que se escapa. Se adapta a celular y a modo claro u oscuro.">
+<meta name="claude:search" content="Una carta de amor digital en tonos rosa con un conejito tierno que parpadea y habla al tocarlo. Hay corazones, flores y conejitos flotando, un botón que revela un mensaje de cariño línea por línea y tarjetitas con razones para querer. Parecida a una tarjeta romántica kawaii. Tiene varias páginas: la carta, música con enlaces a Rosemary de Deftones, una cuenta regresiva y una pregunta con un botón que se escapa y dos minijuegos: reventar burbujas y atrapar zanahorias con una conejita. Se adapta a celular y a modo claro u oscuro.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💜%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -143,6 +143,14 @@ button[hidden], #mensaje[hidden] { display:none; }
 .menu a{padding:6px 14px;border:1px solid var(--accent);border-radius:999px;color:var(--text);text-decoration:none;font-size:1rem}
 .menu a.on{background:var(--accent);color:var(--on-accent)}
 .lluvia{position:fixed;top:-40px;z-index:3;pointer-events:none}
+.zona-burbujas{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:340px;margin:18px auto 0}
+.burb{aspect-ratio:1;margin:0;padding:0;border-radius:50%;border:1px solid var(--accent);background:radial-gradient(circle at 32% 28%,#fff 0,color-mix(in srgb,var(--accent) 35%,transparent) 55%,color-mix(in srgb,var(--accent) 60%,transparent) 100%);box-shadow:inset -4px -4px 10px color-mix(in srgb,var(--accent) 40%,transparent)}
+.burb.rota{animation:pop .3s ease-out forwards;pointer-events:none}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(0);opacity:0}}
+.campo{position:relative;height:300px;max-width:380px;margin:18px auto 0;border:1px solid var(--accent);border-radius:20px;overflow:hidden;touch-action:none;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.coneja{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:44px;line-height:1;pointer-events:none;user-select:none}
+.item{position:absolute;top:0;left:0;font-size:28px;line-height:1;pointer-events:none;will-change:transform}
+@media (prefers-reduced-motion: reduce) { .burb.rota{animation-duration:.01s} }
 @media (prefers-reduced-motion: reduce) {
     .star, .mascota .ojo, .mascota .orejas, .mascota .corazon { animation:none; }
     .star { opacity:.5; }
@@ -241,11 +249,33 @@ button[hidden], #mensaje[hidden] { display:none; }
         <p id='resp' class='cierre' hidden>¡Lo sabía! Te quiero muchísimo.</p>
     </section>
 
+    <section class='pagina' id='burbujas' hidden>
+        <h2>Burbujas relajantes</h2>
+        <p>Respira profundo y revienta una burbuja a la vez. No hay prisa.</p>
+        <div class='zona-burbujas' id='zona-burbujas'></div>
+        <p class='nota' id='burb-msg' aria-live='polite'>Burbujas reventadas: 0</p>
+        <div class='botones'>
+            <button type='button' id='burb-nuevas'>Nuevas burbujas</button>
+        </div>
+    </section>
+
+    <section class='pagina' id='zanahorias' hidden>
+        <h2>Atrapa zanahorias</h2>
+        <p>Mueve a la conejita con el dedo o con las flechas. Cada zanahoria vale 1 punto y cada flor vale 3.</p>
+        <div class='campo' id='campo'><div class='coneja' id='coneja'>🐰</div></div>
+        <p class='nota' id='z-marcador'>Tienes 30 segundos. Sin prisa.</p>
+        <div class='botones'>
+            <button type='button' id='z-jugar'>Jugar</button>
+        </div>
+    </section>
+
     <nav class='menu' aria-label='Páginas'>
         <a href='#inicio'>Carta</a>
         <a href='#cancion'>Canción</a>
         <a href='#cuenta'>Cuenta</a>
         <a href='#pregunta'>Pregunta</a>
+        <a href='#burbujas'>Burbujas</a>
+        <a href='#zanahorias'>Zanahorias</a>
     </nav>
 </main>
 
@@ -368,7 +398,7 @@ boton.addEventListener("click", () => {
 });
 
 // ===== Páginas (menú con #) =====
-const VISTAS = ['inicio', 'cancion', 'cuenta', 'pregunta'];
+const VISTAS = ['inicio', 'cancion', 'cuenta', 'pregunta', 'burbujas', 'zanahorias'];
 function mostrarVista() {
     const h = location.hash.slice(1);
     const v = VISTAS.includes(h) ? h : 'inicio';
@@ -476,6 +506,123 @@ si.addEventListener('click', () => {
     document.getElementById('resp').hidden = false;
     explosion(innerWidth / 2, innerHeight / 2, 40);
     lluvia(40);
+});
+
+// ===== Minijuego: burbujas relajantes =====
+const zonaB = document.getElementById('zona-burbujas'), msgB = document.getElementById('burb-msg');
+const TOTAL_B = 30;
+let rotas = 0;
+function plop() {
+    try {
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        ctx.resume();
+        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(500 + Math.random() * 400, t);
+        o.frequency.exponentialRampToValueAtTime(120, t + 0.12);
+        g.gain.setValueAtTime(0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.16);
+    } catch (err) {}
+}
+function nuevasBurbujas() {
+    zonaB.textContent = '';
+    rotas = 0;
+    msgB.textContent = 'Burbujas reventadas: 0';
+    for (let i = 0; i < TOTAL_B; i++) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'burb';
+        b.setAttribute('aria-label', 'Burbuja ' + (i + 1));
+        b.addEventListener('click', () => {
+            b.classList.add('rota');
+            rotas++;
+            plop();
+            const r = b.getBoundingClientRect();
+            explosion(r.left + r.width / 2, r.top + r.height / 2, 4);
+            if (rotas < TOTAL_B) {
+                msgB.textContent = 'Burbujas reventadas: ' + rotas;
+            } else {
+                msgB.textContent = 'Listo. Respira profundo, estoy contigo.';
+                lluvia(24);
+            }
+        });
+        zonaB.appendChild(b);
+    }
+}
+document.getElementById('burb-nuevas').addEventListener('click', nuevasBurbujas);
+nuevasBurbujas();
+
+// ===== Minijuego: atrapa zanahorias =====
+const campo = document.getElementById('campo'), coneja = document.getElementById('coneja');
+const zMarc = document.getElementById('z-marcador'), zBtn = document.getElementById('z-jugar');
+let zx = 0.5, zJugando = false, zItems = [], zPuntos = 0, zTiempo = 0, zLast = 0, zSpawn = 0, zMejor = 0;
+function moverConeja(e) {
+    const r = campo.getBoundingClientRect();
+    zx = Math.min(Math.max((e.clientX - r.left) / r.width, 0.08), 0.92);
+    coneja.style.left = zx * 100 + '%';
+}
+campo.addEventListener('pointermove', moverConeja);
+campo.addEventListener('pointerdown', moverConeja);
+document.addEventListener('keydown', e => {
+    if (!zJugando) return;
+    if (e.key === 'ArrowLeft') zx = Math.max(0.08, zx - 0.07);
+    else if (e.key === 'ArrowRight') zx = Math.min(0.92, zx + 0.07);
+    else return;
+    coneja.style.left = zx * 100 + '%';
+    e.preventDefault();
+});
+function zCrear() {
+    const rara = Math.random() < 0.15;
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.textContent = rara ? '🌸' : '🥕';
+    campo.appendChild(el);
+    zItems.push({ el, x: Math.random() * (campo.clientWidth - 34), y: -34, v: 90 + Math.random() * 70, pts: rara ? 3 : 1 });
+}
+function terminarZ(fin) {
+    zJugando = false;
+    zItems.forEach(i => i.el.remove());
+    zItems = [];
+    zBtn.hidden = false;
+    if (fin) {
+        zMejor = Math.max(zMejor, zPuntos);
+        zMarc.textContent = 'Se acabó el tiempo. Lograste ' + zPuntos + ' puntos. Tu mejor: ' + zMejor + '.';
+        zBtn.textContent = 'Jugar otra vez';
+        lluvia(20);
+    } else {
+        zMarc.textContent = 'Tienes 30 segundos. Sin prisa.';
+    }
+}
+function zCiclo(t) {
+    if (!zJugando) return;
+    if (!campo.offsetParent) { terminarZ(false); return; }
+    const dt = Math.min((t - zLast) / 1000, 0.05);
+    zLast = t; zTiempo -= dt; zSpawn -= dt;
+    if (zSpawn <= 0) { zSpawn = 0.5 + Math.random() * 0.4; zCrear(); }
+    const h = campo.clientHeight, w = campo.clientWidth, bx = zx * w;
+    for (let i = zItems.length - 1; i >= 0; i--) {
+        const it = zItems[i];
+        it.y += it.v * dt;
+        it.el.style.transform = 'translate(' + it.x + 'px,' + it.y + 'px)';
+        if (it.y > h - 88 && it.y < h - 20 && Math.abs(it.x + 15 - bx) < 38) {
+            zPuntos += it.pts; it.el.remove(); zItems.splice(i, 1);
+        } else if (it.y > h) {
+            it.el.remove(); zItems.splice(i, 1);
+        }
+    }
+    zMarc.textContent = 'Tiempo: ' + Math.max(Math.ceil(zTiempo), 0) + ' | Puntos: ' + zPuntos;
+    if (zTiempo <= 0) { terminarZ(true); return; }
+    requestAnimationFrame(zCiclo);
+}
+zBtn.addEventListener('click', () => {
+    zItems.forEach(i => i.el.remove());
+    zItems = [];
+    zx = 0.5; coneja.style.left = '50%';
+    zPuntos = 0; zTiempo = 30; zSpawn = 0; zJugando = true; zLast = performance.now();
+    zBtn.hidden = true;
+    requestAnimationFrame(zCiclo);
 });
 </script>
 </body>
